@@ -2,10 +2,10 @@ import { QueryClient, dehydrate, HydrationBoundary } from '@tanstack/react-query
 import NoteDetailsClient from './NoteDetails.client';
 import { fetchNoteById } from '@/lib/api';
 type Props = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 const NotePage = async ({ params }: Props) => {
-  const { id } = params;
+  const { id } = await params;
   const queryClient = new QueryClient();
   await queryClient.prefetchQuery({
     queryKey: ['note', id],

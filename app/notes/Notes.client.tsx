@@ -1,32 +1,32 @@
-'use client'
-import css from "./page.module.css";
-import { useState } from "react";
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { useDebouncedCallback } from "use-debounce";
+'use client';
+import css from './page.module.css';
+import { useState } from 'react';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useDebouncedCallback } from 'use-debounce';
 
-import { fetchNotes } from "../../lib/api";
-import type { Note } from "../../types/note";
+import { fetchNotes } from '../../lib/api';
+import type { Note } from '../../types/note';
 
-import SearchBox from "@/components/SearchBox/SearchBox";
-import NoteList from "@/components/NoteList/NoteList";
-import NoteForm from "@/components/NoteForm/NoteForm";
-import Modal from "@/components/Modal/Modal";
-import Pagination from "@/components/Pagination/Pagination";
+import SearchBox from '@/components/SearchBox/SearchBox';
+import NoteList from '@/components/NoteList/NoteList';
+import NoteForm from '@/components/NoteForm/NoteForm';
+import Modal from '@/components/Modal/Modal';
+import Pagination from '@/components/Pagination/Pagination';
 
 export default function NotesClient() {
-    const [page, setPage] = useState<number>(1);
-  const [search, setSearch] = useState<string>("");
-    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-    
-    const perPage = 12;
+  const [page, setPage] = useState<number>(1);
+  const [search, setSearch] = useState<string>('');
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+
+  const perPage = 12;
 
   const debouncedSearch = useDebouncedCallback((value: string) => {
     setPage(1);
     setSearch(value);
   }, 500);
-    
-    const { data, isLoading, isError } = useQuery({
-    queryKey: ["notes", page, search],
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['notes', page, search],
     queryFn: () =>
       fetchNotes({
         page,
@@ -34,19 +34,20 @@ export default function NotesClient() {
         search,
       }),
     placeholderData: keepPreviousData,
-    });
-    
-    const notes: Note[] = data?.notes ?? [];
-    const totalPages = data?.totalPages ?? 0;
-    
-    return (
+  });
+
+  const notes: Note[] = data?.notes ?? [];
+  const totalPages = data?.totalPages ?? 0;
+
+  return (
     <div className={css.app}>
       <header className={css.toolbar}>
         <SearchBox onSearch={debouncedSearch} />
         {totalPages > 1 && (
           <Pagination
             pageCount={totalPages}
-            onPageChange={(selectedPage) => setPage(selectedPage + 1)}
+            currentPage={page}
+            onPageChange={selectedPage => setPage(selectedPage + 1)}
           />
         )}
         <button className={css.button} onClick={() => setIsModalOpen(true)}>
